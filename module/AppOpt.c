@@ -26,7 +26,7 @@
 #include "vendor/cJSON.h"
 #include "vendor/cJSON.c"
 
-#define VERSION            "aki-2.2.6"
+#define VERSION            "aki-1.3.0"
 #define CPUSET_ROOT        "/dev/cpuset"
 #define DEFAULT_CPUSET     "AkiAppOpt"
 #define BASE_CPUSET_MAX    256

@@ -4,7 +4,7 @@
 
 上游仓库：https://gitee.com/sutoliu/AppOptR
 
-同步基准：`master` 的 `47cdb2d35869f992f894da3504e21c1da097d870`。该提交的 `AppOpt/Cargo.toml` 版本为 `2.2.6`，对应 Gitee 发行版 `2.2.6`。本仓库版本为 `Aki-2.2.6`。
+同步基准：`master` 的 `47cdb2d35869f992f894da3504e21c1da097d870`。该提交的 `AppOpt/Cargo.toml` 版本为 `2.2.6`，对应 Gitee 发行版 `2.2.6`。本仓库版本为 `Aki-1.3.0`。
 
 | 上游模块 | C 实现 | 同步行为 |
 | --- | --- | --- |

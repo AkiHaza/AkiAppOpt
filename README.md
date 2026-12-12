@@ -4,7 +4,7 @@
 
 一个使用 C 语言编写的 Android 应用线程 CPU 亲和性优化工具，通过 **cpuset** 机制将指定应用的线程绑定到预设的 CPU 核心簇，实现精细化调度控制，兼顾性能与功耗。
 
-当前版本同步 [AppOptR 2.2.6](https://gitee.com/sutoliu/AppOptR)，主程序和 Web 后端均使用 C，进程与线程检测沿用本项目的 `/proc` 轮询。同步来源和验证记录见 [docs/upstream-sync.md](docs/upstream-sync.md)。
+`Aki-1.3.0` 同步自 [AppOptR 2.2.6](https://gitee.com/sutoliu/AppOptR)，主程序和 Web 后端均使用 C，进程与线程检测沿用本项目的 `/proc` 轮询。同步来源和验证记录见 [docs/upstream-sync.md](docs/upstream-sync.md)。
 
 ---
 
