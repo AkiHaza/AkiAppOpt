@@ -10,9 +10,9 @@ on:
         type: string
   push:
     branches: [Dev, main]
-    paths: [module/**, .gitattributes, .github/workflows/build.yml]
+    paths: [module/**, tests/**, scripts/**, .gitattributes, .github/workflows/build.yml]
   pull_request:
-    paths: [module/**, .gitattributes, .github/workflows/build.yml]
+    paths: [module/**, tests/**, scripts/**, .gitattributes, .github/workflows/build.yml]
 
 permissions:
   contents: read
@@ -38,8 +38,9 @@ jobs:
           set -euo pipefail
           count="$(git rev-list --count HEAD)"
           sha="$(git rev-parse --short HEAD)"
+          version="$(sed -n 's/^version=//p' "$MODULE_DIR/module.prop")"
           sed -i \
-            -e "s/^version=.*/version=Aki-1.2.0(${count}-${sha})/" \
+            -e "s/^version=.*/version=${version}(${count}-${sha})/" \
             -e "s/^versionCode=.*/versionCode=${count}/" \
             "$MODULE_DIR/module.prop"
 
@@ -48,21 +49,25 @@ jobs:
           ndk-version: ${{ env.NDK_VERSION }}
           local-cache: true
 
-      - name: Build binaries
+      - name: Test C host runtime
         shell: bash
         run: |
           set -euo pipefail
-          source="$MODULE_DIR/AppOpt.c"
-          toolchain="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          build() {
-            mkdir -p "$MODULE_DIR/bin/$1"
-            "$toolchain/$2" -O2 -ffunction-sections -fdata-sections -s \
-              -Wl,--gc-sections -o "$MODULE_DIR/bin/$1/AppOpt" "$source"
-            chmod 0755 "$MODULE_DIR/bin/$1/AppOpt"
-          }
-          build arm64-v8a aarch64-linux-android21-clang
-          build armabi-v7a armv7a-linux-androideabi21-clang
-          build x86_64 x86_64-linux-android21-clang
+          cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            tests/test_rule_edit.c -o "$RUNNER_TEMP/appopt-rule-test"
+          "$RUNNER_TEMP/appopt-rule-test"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread \
+            tests/test_config.c -o "$RUNNER_TEMP/appopt-config-test"
+          "$RUNNER_TEMP/appopt-config-test"
+          sh -n module/service.sh
+          sh -n module/customize.sh
+          python3 tests/test_host.py
+
+      - name: Build Android binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/build_android.sh
 
       - name: Create Magisk installer files
         shell: bash
@@ -84,7 +89,8 @@ jobs:
           version="$(sed -n 's/^version=//p' "$MODULE_DIR/module.prop" | head -n1)"
           code="$(sed -n 's/^versionCode=//p' "$MODULE_DIR/module.prop" | head -n1)"
           artifact="${OUTPUT_NAME}-${version}-${code}.zip"
-          (cd "$MODULE_DIR" && zip -r -9 "../$artifact" . -x 'AppOpt.c' -x 'bin/*/.gitkeep')
+          (cd "$MODULE_DIR" && zip -r -9 "../$artifact" . \
+            -x '*.c' -x '*.h' -x '*.py' -x 'bin/*/.gitkeep')
           echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4

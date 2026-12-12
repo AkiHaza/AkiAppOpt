@@ -55,3 +55,6 @@ dkms.conf
 /module/applist.conf
 /module/applist.conf.previous
 /module/run/
+/module/AppOpt.json
+/module/AppOpt.json.previous
+/module/bin/*/AppOpt

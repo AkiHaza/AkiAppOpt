@@ -86,6 +86,12 @@ preserve_existing_config() {
 		: > "$MODPATH/applist.conf" || abort "! 无法创建空配置"
 		ui_print "- 已创建空 applist.conf，请自行添加规则"
 	fi
+	OLD_SETTINGS=/data/adb/modules/AkiAppOpt/AppOpt.json
+	if [ -f "$OLD_SETTINGS" ]; then
+		cp "$OLD_SETTINGS" "$MODPATH/AppOpt.json.previous" || abort "! 无法备份现有应用设置"
+		cp "$MODPATH/AppOpt.json.previous" "$MODPATH/AppOpt.json" || abort "! 无法保留现有应用设置"
+		ui_print "- 已完整保留现有 AppOpt.json 设置"
+	fi
 }
 check_magisk_version
 check_required_files
